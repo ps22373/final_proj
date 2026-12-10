@@ -298,12 +298,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         if (inputs.length !== 2) {
           return 'Exponentiation requires exactly two numbers';
         }
-
         result = inputs[0] ** inputs[1];
-
         if (!Number.isFinite(result)) {
           return 'Invalid exponentiation result';
         }
+        break;
+      case 'modulus':
+        if (inputs.slice(1).some(value => value === 0)) {
+          return 'Cannot calculate modulus with zero';
+        }
+
+        result = inputs.slice(1).reduce((a, b) => a % b, inputs[0]);
         break;
       default:
         return 'Unknown operation';
@@ -343,6 +348,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         break;
       case 'exponentiation':
         operator = '^';
+        break;
+      case 'modulus':
+        operator = '%';
         break;
       default:
         operator = '?';
@@ -475,6 +483,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     // Check for division by zero
     if (calcTypeInput.value === 'division' && newInputs.some((value, index) => index > 0 && value === 0)) {
       showError('Division by zero is not allowed.');
+      return;
+    }
+
+    // Check for modulus by zero
+    if (calcTypeInput.value === 'modulus' && newInputs.slice(1).some(value => value === 0)) {
+      showError('Modulus by zero is not allowed.');
       return;
     }
 
