@@ -120,36 +120,6 @@ def test_basic_calculations(
 
 
 # ---------------------------------------------------------------------------
-# Test for Exponent and Modulus
-# ---------------------------------------------------------------------------
-
-def test_exponentiation(authenticated_dashboard: Page):
-    """Test exponentiation through the dashboard."""
-
-    page = authenticated_dashboard
-
-    page.locator("#calcType").select_option("exponentiation")
-    page.locator("#calcInputs").fill("2, 3")
-    page.get_by_role("button", name="Calculate").click()
-
-    expect(page.locator("#successAlert")).to_be_visible()
-    expect(page.locator("#successMessage")).to_contain_text("8")
-
-
-def test_modulus(authenticated_dashboard: Page):
-    """Test modulus through the dashboard."""
-
-    page = authenticated_dashboard
-
-    page.locator("#calcType").select_option("modulus")
-    page.locator("#calcInputs").fill("10, 3")
-    page.get_by_role("button", name="Calculate").click()
-
-    expect(page.locator("#successAlert")).to_be_visible()
-    expect(page.locator("#successMessage")).to_contain_text("1")
-
-
-# ---------------------------------------------------------------------------
 # History and Viewing Calculations
 # ---------------------------------------------------------------------------
 
@@ -373,6 +343,59 @@ def test_division_by_zero(authenticated_dashboard: Page):
 
 
 def test_modulus_by_zero(authenticated_dashboard: Page):
+    page = authenticated_dashboard
+
+    page.locator("#calcType").select_option("modulus")
+    page.locator("#calcInputs").fill("10, 0")
+    page.get_by_role("button", name="Calculate").click()
+
+    expect(page.locator("#errorAlert")).to_be_visible()
+    expect(page.locator("#successAlert")).not_to_be_visible()
+
+
+# ---------------------------------------------------------------------------
+# Test for Exponent and Modulus
+# ---------------------------------------------------------------------------
+
+def test_exponentiation(authenticated_dashboard: Page):
+    """Test exponentiation through the dashboard."""
+
+    page = authenticated_dashboard
+
+    page.locator("#calcType").select_option("exponentiation")
+    page.locator("#calcInputs").fill("2, 3")
+    page.get_by_role("button", name="Calculate").click()
+
+    expect(page.locator("#successAlert")).to_be_visible()
+    expect(page.locator("#successMessage")).to_contain_text("8")
+
+def test_exponentiation_invalid_input(authenticated_dashboard: Page):
+    """Test exponentiation with invalid input."""
+
+    page = authenticated_dashboard
+
+    page.locator("#calcType").select_option("exponentiation")
+    page.locator("#calcInputs").fill("2, abc")
+    page.get_by_role("button", name="Calculate").click()
+
+    expect(page.locator("#errorAlert")).to_be_visible()
+    expect(page.locator("#successAlert")).not_to_be_visible()
+
+def test_modulus(authenticated_dashboard: Page):
+    """Test modulus through the dashboard."""
+
+    page = authenticated_dashboard
+
+    page.locator("#calcType").select_option("modulus")
+    page.locator("#calcInputs").fill("10, 3")
+    page.get_by_role("button", name="Calculate").click()
+
+    expect(page.locator("#successAlert")).to_be_visible()
+    expect(page.locator("#successMessage")).to_contain_text("1")
+
+def test_modulus_by_zero(authenticated_dashboard: Page):
+    """Test modulus with a zero divisor."""
+
     page = authenticated_dashboard
 
     page.locator("#calcType").select_option("modulus")
