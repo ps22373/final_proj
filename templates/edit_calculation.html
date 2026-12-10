@@ -294,6 +294,17 @@ document.addEventListener('DOMContentLoaded', async () => {
         }
         result = inputs.reduce((a, b, i) => i === 0 ? a : a / b, inputs[0]);
         break;
+      case 'exponentiation':
+        if (inputs.length !== 2) {
+          return 'Exponentiation requires exactly two numbers';
+        }
+
+        result = inputs[0] ** inputs[1];
+
+        if (!Number.isFinite(result)) {
+          return 'Invalid exponentiation result';
+        }
+        break;
       default:
         return 'Unknown operation';
     }
@@ -329,6 +340,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         break;
       case 'division':
         operator = '÷';
+        break;
+      case 'exponentiation':
+        operator = '^';
         break;
       default:
         operator = '?';
