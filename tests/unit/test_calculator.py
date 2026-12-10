@@ -2,7 +2,7 @@
 
 import pytest  # Import the pytest framework for writing and running tests
 from typing import Union  # Import Union for type hinting multiple possible types
-from app.operations import add, subtract, multiply, divide, exponentiate  # Import the calculator functions from the operations module
+from app.operations import add, subtract, multiply, divide, exponentiate, modulo  # Import the calculator functions from the operations module
 
 # Define a type alias for numbers that can be either int or float
 Number = Union[int, float]
@@ -267,3 +267,39 @@ def test_exponentiate(a: Number, b: Number, expected: Number) -> None:
     assert result == expected, (
         f"Expected exponentiate({a}, {b}) to be {expected}, but got {result}"
     )
+
+
+# ---------------------------------------------
+# Unit Tests for the 'modulo' Function
+# ---------------------------------------------
+
+@pytest.mark.parametrize(
+    "a, b, expected",
+    [
+        (10, 3, 1),
+        (20, 6, 2),
+        (10, 2, 0),
+        (-10, 3, 2),
+        (10.5, 3, 1.5),
+        (0, 5, 0),
+    ],
+    ids=[
+        "modulo_positive_integers",
+        "modulo_multiple_of_divisor",
+        "modulo_evenly_divisible",
+        "modulo_negative_number",
+        "modulo_floats",
+        "modulo_zero",
+    ]
+)
+def test_modulo(a: Number, b: Number, expected: Number) -> None:
+    result = modulo(a, b)
+
+    assert result == expected, (
+        f"Expected modulo({a}, {b}) to be {expected}, but got {result}"
+    )
+
+
+def test_modulo_by_zero() -> None:
+    with pytest.raises(ValueError, match="Cannot calculate modulus with zero!"):
+        modulo(10, 0)
