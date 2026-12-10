@@ -222,3 +222,81 @@ def test_view_calculation_details(authenticated_dashboard: Page):
     expect(visual).to_contain_text("+")
     expect(visual).to_contain_text("3")
     expect(visual).to_contain_text("5")
+
+
+
+# ---------------------------------------------------------------------------
+# Editing Calculations
+# ---------------------------------------------------------------------------
+
+def test_edit_calculation_loads_existing_values(authenticated_dashboard: Page):
+    """Test that the edit page displays the existing calculation values."""
+
+    page = authenticated_dashboard
+
+    # Create an addition calculation
+    page.locator("#calcType").select_option("addition")
+    page.locator("#calcInputs").fill("5, 10")
+    page.get_by_role("button", name="Calculate").click()
+
+    expect(page.locator("#successAlert")).to_be_visible()
+
+    # Open the edit page from calculation history
+    calculation_row = page.locator("#calculationsTable tr").filter(
+        has_text="addition"
+    )
+    expect(calculation_row).to_be_visible()
+
+    calculation_row.locator('a[href*="/dashboard/edit/"]').click()
+
+    # Verify the edit form loads with the existing values
+    expect(page.locator("#editCard")).to_be_visible()
+    expect(page.locator("#calcType")).to_have_value("addition")
+    expect(page.locator("#calcInputs")).to_have_value("5, 10")
+
+
+def test_update_calculation(authenticated_dashboard: Page):
+    """Test that a user can update calculation inputs and save the result."""
+
+    page = authenticated_dashboard
+
+    # Create an addition calculation: 5 + 10 = 15
+    page.locator("#calcType").select_option("addition")
+    page.locator("#calcInputs").fill("5, 10")
+    page.get_by_role("button", name="Calculate").click()
+
+    expect(page.locator("#successAlert")).to_be_visible()
+
+    # Open the edit page
+    calculation_row = page.locator("#calculationsTable tr").filter(
+        has_text="addition"
+    )
+    expect(calculation_row).to_be_visible()
+
+    calculation_row.locator('a[href*="/dashboard/edit/"]').click()
+
+    # Wait for edit form
+    expect(page.locator("#editCard")).to_be_visible()
+
+    # Change inputs from 5 + 10 to 20 + 30
+    page.locator("#calcInputs").fill("20, 30")
+
+    # Verify live preview
+    expect(page.locator("#previewResult")).to_contain_text("50")
+
+    # Save changes
+    page.get_by_role("button", name="Save Changes").click()
+
+    # Verify redirect to calculation details
+    expect(page).to_have_url(
+        __import__("re").compile(r".*/dashboard/view/.*"),
+        timeout=5000
+    )
+
+    # Verify updated calculation details
+    expect(page.locator("#calculationCard")).to_be_visible()
+
+    details = page.locator("#calcDetails")
+    expect(details).to_contain_text("addition")
+    expect(details).to_contain_text("20, 30")
+    expect(details).to_contain_text("50")
