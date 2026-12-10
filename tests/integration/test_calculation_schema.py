@@ -57,7 +57,7 @@ def test_calculation_create_invalid_inputs():
 def test_calculation_create_unsupported_type():
     """Test CalculationCreate fails if an unsupported calculation type is provided."""
     data = {
-        "type": "square_root",  # Unsupported type
+        "type": "root",  # Unsupported type
         "inputs": [25],
         "user_id": uuid4()
     }
@@ -137,3 +137,40 @@ def test_calculation_create_exponentiation_too_few_inputs():
 
     with pytest.raises(ValidationError):
         CalculationCreate(**data)
+
+# Tests Added for Modulus
+@pytest.mark.parametrize(
+    "inputs",
+    [
+        [10, 3],
+        [2, 3, 4],
+        [20, 6, 4],
+        [0, 5],
+    ],
+)
+def test_calculation_create_modulus(inputs):
+    """Test creating valid modulus calculation schemas."""
+    data = {
+        "type": "modulus",
+        "inputs": inputs,
+        "user_id": uuid4()
+    }
+
+    calc = CalculationCreate(**data)
+
+    assert calc.type == "modulus"
+    assert calc.inputs == [float(x) for x in inputs]
+
+
+def test_calculation_create_modulus_by_zero():
+    """Test that modulus rejects a zero divisor."""
+    data = {
+        "type": "modulus",
+        "inputs": [10, 3, 0],
+        "user_id": uuid4()
+    }
+
+    with pytest.raises(ValidationError) as exc_info:
+        CalculationCreate(**data)
+
+    assert "cannot calculate modulus with zero" in str(exc_info.value).lower()

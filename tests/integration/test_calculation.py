@@ -8,6 +8,7 @@ from app.models.calculation import (
     Multiplication,
     Division,
     Exponentiation,
+    Modulus,
 )
 
 # Helper function to create a dummy user_id for testing.
@@ -123,7 +124,7 @@ def test_calculation_factory_invalid_type():
     """
     with pytest.raises(ValueError, match="Unsupported calculation type"):
         Calculation.create(
-            calculation_type='modulus',  # unsupported type
+            calculation_type='root',  # unsupported type
             user_id=dummy_user_id(),
             inputs=[10, 3],
         )
@@ -151,6 +152,7 @@ def test_invalid_inputs_for_division():
     division = Division(user_id=dummy_user_id(), inputs=[10])
     with pytest.raises(ValueError, match="Inputs must be a list with at least two numbers."):
         division.get_result()
+
 
 # Tests for Exponentiation
 
@@ -219,3 +221,61 @@ def test_exponentiation_rejects_zero_to_negative_power():
 
     with pytest.raises(ValueError):
         exponentiation.get_result()
+
+
+# Tests for Modulus
+
+@pytest.mark.parametrize(
+    "inputs, expected",
+    [
+        ([10, 3], 1),
+        ([2, 3, 4], 2),
+        ([20, 6, 4], 2),
+        ([10, 2], 0),
+        ([-10, 3], 2),
+        ([10.5, 3], 1.5),
+        ([0, 5], 0),
+    ],
+)
+def test_modulus_get_result(inputs, expected):
+    """Test modulus with different numeric inputs."""
+    modulus = Modulus(
+        user_id=dummy_user_id(),
+        inputs=inputs
+    )
+
+    assert modulus.get_result() == pytest.approx(expected)
+
+
+def test_modulus_by_zero():
+    """Test that modulus rejects a zero divisor."""
+    modulus = Modulus(
+        user_id=dummy_user_id(),
+        inputs=[10, 3, 0]
+    )
+
+    with pytest.raises(ValueError, match="Cannot calculate modulus with zero"):
+        modulus.get_result()
+
+
+def test_modulus_requires_at_least_two_inputs():
+    """Test that modulus requires at least two inputs."""
+    modulus = Modulus(
+        user_id=dummy_user_id(),
+        inputs=[10]
+    )
+
+    with pytest.raises(ValueError, match="at least two numbers"):
+        modulus.get_result()
+
+
+def test_modulus_factory():
+    """Test that the calculation factory creates Modulus."""
+    calc = Calculation.create(
+        calculation_type="modulus",
+        user_id=dummy_user_id(),
+        inputs=[2, 3, 4],
+    )
+
+    assert isinstance(calc, Modulus)
+    assert calc.get_result() == 2
