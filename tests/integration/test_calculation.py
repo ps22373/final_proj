@@ -7,6 +7,7 @@ from app.models.calculation import (
     Subtraction,
     Multiplication,
     Division,
+    Exponentiation,
 )
 
 # Helper function to create a dummy user_id for testing.
@@ -150,3 +151,71 @@ def test_invalid_inputs_for_division():
     division = Division(user_id=dummy_user_id(), inputs=[10])
     with pytest.raises(ValueError, match="Inputs must be a list with at least two numbers."):
         division.get_result()
+
+# Tests for Exponentiation
+
+@pytest.mark.parametrize(
+    "inputs, expected",
+    [
+        ([2, 3], 8),
+        ([5, 2], 25),
+        ([10, 0], 1),
+        ([3, 4], 81),
+        ([2, -2], 0.25),
+        ([-2, 3], -8),
+        ([2.5, 2], 6.25),
+    ],
+)
+def test_exponentiation_get_result(inputs, expected):
+    """Test exponentiation with different numeric inputs."""
+    exponentiation = Exponentiation(
+        user_id=dummy_user_id(),
+        inputs=inputs
+    )
+
+    assert exponentiation.get_result() == pytest.approx(expected)
+
+
+def test_exponentiation_factory():
+    """Test that the calculation factory creates Exponentiation."""
+    calc = Calculation.create(
+        calculation_type="exponentiation",
+        user_id=dummy_user_id(),
+        inputs=[2, 3],
+    )
+
+    assert isinstance(calc, Exponentiation)
+    assert calc.get_result() == 8
+
+
+def test_exponentiation_requires_exactly_two_inputs():
+    """Test that exponentiation rejects more than two inputs."""
+    exponentiation = Exponentiation(
+        user_id=dummy_user_id(),
+        inputs=[2, 3, 4]
+    )
+
+    with pytest.raises(ValueError, match="exactly two"):
+        exponentiation.get_result()
+
+
+def test_exponentiation_rejects_complex_result():
+    """Test that exponentiation rejects a complex result."""
+    exponentiation = Exponentiation(
+        user_id=dummy_user_id(),
+        inputs=[-4, 0.5]
+    )
+
+    with pytest.raises(ValueError, match="real number"):
+        exponentiation.get_result()
+
+
+def test_exponentiation_rejects_zero_to_negative_power():
+    """Test that zero raised to a negative power is rejected."""
+    exponentiation = Exponentiation(
+        user_id=dummy_user_id(),
+        inputs=[0, -1]
+    )
+
+    with pytest.raises(ValueError):
+        exponentiation.get_result()

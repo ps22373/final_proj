@@ -97,3 +97,43 @@ def test_calculation_response_valid():
     assert calc_response.type == "subtraction"
     assert calc_response.inputs == [20, 5]
     assert calc_response.result == 15.5
+
+# Tests Added for Exponent
+def test_calculation_create_exponentiation():
+    """Test creating a valid exponentiation calculation schema."""
+    data = {
+        "type": "exponentiation",
+        "inputs": [2, 3],
+        "user_id": uuid4()
+    }
+
+    calc = CalculationCreate(**data)
+
+    assert calc.type == "exponentiation"
+    assert calc.inputs == [2.0, 3.0]
+
+
+def test_calculation_create_exponentiation_invalid_number_of_inputs():
+    """Test that exponentiation requires exactly two inputs."""
+    data = {
+        "type": "exponentiation",
+        "inputs": [2, 3, 4],
+        "user_id": uuid4()
+    }
+
+    with pytest.raises(ValidationError) as exc_info:
+        CalculationCreate(**data)
+
+    assert "exactly two numbers" in str(exc_info.value).lower()
+
+
+def test_calculation_create_exponentiation_too_few_inputs():
+    """Test that exponentiation rejects fewer than two inputs."""
+    data = {
+        "type": "exponentiation",
+        "inputs": [2],
+        "user_id": uuid4()
+    }
+
+    with pytest.raises(ValidationError):
+        CalculationCreate(**data)
