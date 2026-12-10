@@ -231,8 +231,6 @@ def test_create_calculation_division(base_url: str):
 
 # TEST FOR EXPONENT
 def test_create_calculation_exponentiation(base_url: str):
-    """Test creating an exponentiation calculation through the API."""
-
     user_data = {
         "first_name": "Calc",
         "last_name": "Exponent",
@@ -243,29 +241,46 @@ def test_create_calculation_exponentiation(base_url: str):
     }
 
     token_data = register_and_login(base_url, user_data)
-    headers = {
-        "Authorization": f"Bearer {token_data['access_token']}"
-    }
-
+    headers = {"Authorization": f"Bearer {token_data['access_token']}"}
     url = f"{base_url}/calculations"
-
     payload = {
         "type": "exponentiation",
         "inputs": [2, 3],
         "user_id": "ignored"
     }
-
     response = requests.post(url, json=payload, headers=headers)
-
-    assert response.status_code == 201, (
-        f"Exponentiation calculation creation failed: {response.text}"
-    )
-
+    assert response.status_code == 201, (f"Exponentiation calculation creation failed: {response.text}")
     data = response.json()
-
     assert data["type"] == "exponentiation"
     assert data["inputs"] == [2.0, 3.0]
     assert data["result"] == 8.0
+
+# TEST FOR MODULUS
+def test_create_calculation_modulus(base_url: str):
+    user_data = {
+        "first_name": "Calc",
+        "last_name": "Modulus",
+        "email": f"calc.mod{uuid4()}@example.com",
+        "username": f"calc_mod_{uuid4()}",
+        "password": "SecurePass123!",
+        "confirm_password": "SecurePass123!"
+    }
+
+    token_data = register_and_login(base_url, user_data)
+    headers = {"Authorization": f"Bearer {token_data['access_token']}"}
+    url = f"{base_url}/calculations"
+    payload = {
+        "type": "modulus",
+        "inputs": [10, 3],
+        "user_id": "ignored"
+    }
+    response = requests.post(url, json=payload, headers=headers)
+    assert response.status_code == 201, (f"Modulus calculation creation failed: {response.text}")
+    data = response.json()
+    assert data["type"] == "modulus"
+    assert data["inputs"] == [10.0, 3.0]
+    assert data["result"] == 1.0
+
 
 def test_list_get_update_delete_calculation(base_url: str):
     user_data = {
@@ -366,3 +381,18 @@ def test_model_exponentiation():
     # Test exponentiation with a different exponent
     calc_power = Calculation.create("exponentiation", dummy_user_id, [5, 2])
     assert calc_power.get_result() == 25
+
+def test_model_modulus():
+    dummy_user_id = uuid4()
+    calc = Calculation.create("modulus", dummy_user_id, [10, 3])
+    result = calc.get_result()
+    assert result == 1, f"Modulus result incorrect: expected 1, got {result}"
+
+    # Test modulus with multiple inputs
+    calc_multiple = Calculation.create("modulus", dummy_user_id, [20, 6, 4])
+    assert calc_multiple.get_result() == 2
+
+    # Test modulus by zero error
+    with pytest.raises(ValueError):
+        calc_zero = Calculation.create("modulus", dummy_user_id, [10, 0])
+        calc_zero.get_result()
