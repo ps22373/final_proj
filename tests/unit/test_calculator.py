@@ -2,7 +2,7 @@
 
 import pytest  # Import the pytest framework for writing and running tests
 from typing import Union  # Import Union for type hinting multiple possible types
-from app.operations import add, subtract, multiply, divide  # Import the calculator functions from the operations module
+from app.operations import add, subtract, multiply, divide, exponentiate  # Import the calculator functions from the operations module
 
 # Define a type alias for numbers that can be either int or float
 Number = Union[int, float]
@@ -232,3 +232,38 @@ def test_divide_by_zero() -> None:
     # Assert that the exception message contains the expected error message
     assert "Cannot divide by zero!" in str(excinfo.value), \
         f"Expected error message 'Cannot divide by zero!', but got '{excinfo.value}'"
+
+
+# ---------------------------------------------
+# Unit Tests for the 'exponentiate' Function
+# ---------------------------------------------
+
+@pytest.mark.parametrize(
+    "a, b, expected",
+    [
+        (2, 3, 8),
+        (5, 2, 25),
+        (3, 4, 81),
+        (-2, 3, -8),
+        (-2, 2, 4),
+        (2.5, 2, 6.25),
+        (5, 0, 1),
+        (0, 3, 0),
+    ],
+    ids=[
+        "exponentiate_positive_integer",
+        "exponentiate_square",
+        "exponentiate_higher_exponent",
+        "exponentiate_negative_base_odd_exponent",
+        "exponentiate_negative_base_even_exponent",
+        "exponentiate_float",
+        "exponentiate_zero_exponent",
+        "exponentiate_zero_base",
+    ]
+)
+def test_exponentiate(a: Number, b: Number, expected: Number) -> None:
+    result = exponentiate(a, b)
+
+    assert result == expected, (
+        f"Expected exponentiate({a}, {b}) to be {expected}, but got {result}"
+    )
