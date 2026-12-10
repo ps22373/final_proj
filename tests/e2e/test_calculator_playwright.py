@@ -342,3 +342,42 @@ def test_delete_calculation(authenticated_dashboard: Page):
         has_text="addition"
     )
     expect(deleted_row).to_have_count(0)
+
+
+
+# ---------------------------------------------------------------------------
+# Validation and Error Handling Calculations
+# ---------------------------------------------------------------------------
+
+def test_invalid_inputs(authenticated_dashboard: Page):
+    page = authenticated_dashboard
+
+    page.locator("#calcType").select_option("addition")
+    page.locator("#calcInputs").fill("abc, 5")
+    page.get_by_role("button", name="Calculate").click()
+
+    expect(page.locator("#errorAlert")).to_be_visible()
+    expect(page.locator("#errorMessage")).to_contain_text("valid numbers")
+    expect(page.locator("#successAlert")).not_to_be_visible()
+
+
+def test_division_by_zero(authenticated_dashboard: Page):
+    page = authenticated_dashboard
+
+    page.locator("#calcType").select_option("division")
+    page.locator("#calcInputs").fill("10, 0")
+    page.get_by_role("button", name="Calculate").click()
+
+    expect(page.locator("#errorAlert")).to_be_visible()
+    expect(page.locator("#successAlert")).not_to_be_visible()
+
+
+def test_modulus_by_zero(authenticated_dashboard: Page):
+    page = authenticated_dashboard
+
+    page.locator("#calcType").select_option("modulus")
+    page.locator("#calcInputs").fill("10, 0")
+    page.get_by_role("button", name="Calculate").click()
+
+    expect(page.locator("#errorAlert")).to_be_visible()
+    expect(page.locator("#successAlert")).not_to_be_visible()
