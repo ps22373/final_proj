@@ -139,3 +139,25 @@ def exponentiate(a: Number, b: Number) -> Number:
     """
     result = a ** b
     return result
+
+
+def modulo(a: Number, b: Number) -> Number:
+    """
+    Calculate the modulus of two numbers.
+
+    Parameters:
+    - a (int or float): The first number.
+    - b (int or float): The second number.
+
+    Returns:
+    - int or float: The remainder.
+
+    Example:
+    >>> modulo(10, 3)
+    1
+    """
+    if b == 0:
+        raise ValueError("Cannot calculate modulus with zero!")
+
+    result = a % b
+    return result

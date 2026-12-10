@@ -37,6 +37,7 @@ class CalculationType(str, Enum):
     MULTIPLICATION = "multiplication"
     DIVISION = "division"
     EXPONENTIATION = "exponentiation"
+    MODULUS = "modulus"
 
 class CalculationBase(BaseModel):
     """
@@ -50,7 +51,7 @@ class CalculationBase(BaseModel):
     """
     type: CalculationType = Field(
         ...,  # The ... means this field is required
-        description="Type of calculation (addition, subtraction, multiplication, division, exponentiation)",
+        description="Type of calculation (addition, subtraction, multiplication, division, exponentiation, modulus)",
         example="addition"
     )
     inputs: List[float] = Field(
@@ -118,6 +119,8 @@ class CalculationBase(BaseModel):
         business logic validation:
         1. Ensures there are at least 2 numbers for any calculation
         2. For division, ensures that no divisor is zero
+        3. For exponentiation, ensure there are only two numbers
+        4. For modulus, ensure that no divisor is zero
         
         Returns:
             CalculationBase: The validated model
@@ -134,6 +137,9 @@ class CalculationBase(BaseModel):
         if self.type == CalculationType.EXPONENTIATION:
             if len(self.inputs) != 2:
                 raise ValueError("Exponentiation requires exactly two numbers: base and exponent")
+        if self.type == CalculationType.MODULUS:
+            if any(x == 0 for x in self.inputs[1:]):
+                raise ValueError("Cannot calculate modulus with zero")
         return self
 
     model_config = ConfigDict(
@@ -145,7 +151,8 @@ class CalculationBase(BaseModel):
             "examples": [
                 {"type": "addition", "inputs": [10.5, 3, 2]},
                 {"type": "division", "inputs": [100, 2]},
-                {"type": "exponentiation", "inputs": [2, 3]}
+                {"type": "exponentiation", "inputs": [2, 3]},
+                {"type": "modulus", "inputs": [2, 3, 4]}
             ]
         }
     )

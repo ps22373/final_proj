@@ -11,7 +11,7 @@ It demonstrates several advanced patterns:
 4. Single Responsibility Principle - Each calculation type does one thing
 
 These models are designed for a calculator application that supports
-basic mathematical operations: addition, subtraction, multiplication, division, and exponentiation.
+basic mathematical operations: addition, subtraction, multiplication, division, exponentiation, and modulus.
 """
 
 from datetime import datetime
@@ -179,6 +179,7 @@ class AbstractCalculation:
             'multiplication': Multiplication,
             'division': Division,
             'exponentiation': Exponentiation,
+            'modulus': Modulus,
         }
         calculation_class = calculation_classes.get(calculation_type.lower())
         if not calculation_class:
@@ -386,9 +387,7 @@ class Exponentiation(Calculation):
             raise ValueError("Inputs must be a list of numbers.")
 
         if len(self.inputs) != 2:
-            raise ValueError(
-                "Exponentiation requires exactly two numbers: base and exponent."
-            )
+            raise ValueError("Exponentiation requires exactly two numbers: base and exponent.")
 
         base, exponent = self.inputs
 
@@ -396,20 +395,54 @@ class Exponentiation(Calculation):
             result = base ** exponent
 
             if isinstance(result, complex):
-                raise ValueError(
-                    "Exponentiation must produce a real number."
-                )
+                raise ValueError("Exponentiation must produce a real number.")
 
             result = float(result)
 
             if not math.isfinite(result):
-                raise ValueError(
-                    "Exponentiation result must be a finite number."
-                )
+                raise ValueError("Exponentiation result must be a finite number.")
 
             return result
 
         except (OverflowError, ZeroDivisionError):
-            raise ValueError(
-                "Invalid exponentiation operation or result too large."
-            )
+            raise ValueError("Invalid exponentiation operation or result too large.")
+
+
+class Modulus(Calculation):
+    """
+    Modulus calculation subclass.
+
+    Implements sequential modulus starting from the first number.
+
+    Examples:
+        [10, 3] -> 10 % 3 = 1
+        [2, 3, 4] -> 2 % 3 % 4 = 2
+
+    Special case handling:
+        - Modulus by zero raises a ValueError
+    """
+
+    __mapper_args__ = {"polymorphic_identity": "modulus"}
+
+    def get_result(self) -> float:
+        """
+        Calculate the remainder of sequential modulus operations.
+
+        Raises:
+            ValueError: If inputs are invalid, fewer than two numbers
+                        are provided, or a divisor is zero.
+        """
+        if not isinstance(self.inputs, list):
+            raise ValueError("Inputs must be a list of numbers.")
+
+        if len(self.inputs) < 2:
+            raise ValueError("Inputs must be a list with at least two numbers.")
+
+        result = self.inputs[0]
+
+        for value in self.inputs[1:]:
+            if value == 0:
+                raise ValueError("Cannot calculate modulus with zero.")
+            result %= value
+
+        return result
