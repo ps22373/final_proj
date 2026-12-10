@@ -117,3 +117,35 @@ def test_basic_calculations(
     expect(success_alert).to_be_visible()
     expect(success_message).to_contain_text("Calculation complete:")
     expect(success_message).to_contain_text(expected_result)
+
+
+# ---------------------------------------------------------------------------
+# Test for Exponent and Modulus
+# ---------------------------------------------------------------------------
+
+def test_exponentiation(authenticated_dashboard: Page):
+    """Test exponentiation through the dashboard."""
+
+    page = authenticated_dashboard
+
+    page.locator("#calcType").select_option("exponentiation")
+    page.locator("#calcInputs").fill("2, 3")
+    page.get_by_role("button", name="Calculate").click()
+
+    expect(page.locator("#successAlert")).to_be_visible()
+    expect(page.locator("#successMessage")).to_contain_text("8")
+
+
+def test_modulus(authenticated_dashboard: Page):
+    """Test modulus through the dashboard."""
+
+    page = authenticated_dashboard
+
+    page.locator("#calcType").select_option("modulus")
+    page.locator("#calcInputs").fill("10, 3")
+    page.get_by_role("button", name="Calculate").click()
+
+    expect(page.locator("#successAlert")).to_be_visible()
+    expect(page.locator("#successMessage")).to_contain_text("1")
+
+
