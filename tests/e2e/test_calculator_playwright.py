@@ -300,3 +300,45 @@ def test_update_calculation(authenticated_dashboard: Page):
     expect(details).to_contain_text("addition")
     expect(details).to_contain_text("20, 30")
     expect(details).to_contain_text("50")
+
+
+# ---------------------------------------------------------------------------
+# Deleting Calculations
+# ---------------------------------------------------------------------------
+
+def test_delete_calculation(authenticated_dashboard: Page):
+    page = authenticated_dashboard
+
+    # Create a calculation
+    page.locator("#calcType").select_option("addition")
+    page.locator("#calcInputs").fill("5, 10")
+    page.get_by_role("button", name="Calculate").click()
+
+    expect(page.locator("#successAlert")).to_be_visible()
+    expect(page.locator("#successMessage")).to_contain_text("15")
+
+    # Find the calculation and open its details
+    calculation_row = page.locator("#calculationsTable tr").filter(
+        has_text="addition"
+    )
+    expect(calculation_row).to_be_visible()
+    calculation_row.locator('a[href*="/dashboard/view/"]').click()
+
+    # Wait for the calculation details to load
+    expect(page.locator("#calculationCard")).to_be_visible()
+
+    # Accept the delete confirmation dialog
+    page.on("dialog", lambda dialog: dialog.accept())
+    page.locator("#deleteBtn").click()
+
+    # Verify that the user is redirected to the dashboard
+    expect(page).to_have_url(
+        __import__("re").compile(r".*/dashboard$"),
+        timeout=5000
+    )
+
+    # Verify that the calculation no longer appears in history
+    deleted_row = page.locator("#calculationsTable tr").filter(
+        has_text="addition"
+    )
+    expect(deleted_row).to_have_count(0)
