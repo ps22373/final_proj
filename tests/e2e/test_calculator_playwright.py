@@ -1,0 +1,119 @@
+import json
+from uuid import uuid4
+
+import pytest
+from playwright.sync_api import Page, expect
+import requests
+
+
+# ---------------------------------------------------------------------------
+# Helper Fixture
+# ---------------------------------------------------------------------------
+
+@pytest.fixture
+def authenticated_dashboard(page: Page, fastapi_server: str) -> Page:
+    """
+    Registers a test user, logs in, stores the access token,
+    and opens the calculator dashboard.
+    """
+    base_url = fastapi_server.rstrip("/")
+
+    user_data = {
+        "first_name": "Playwright",
+        "last_name": "Tester",
+        "email": f"playwright_{uuid4().hex[:10]}@example.com",
+        "username": f"playwright_{uuid4().hex[:10]}",
+        "password": "SecurePass123!",
+        "confirm_password": "SecurePass123!"
+    }
+
+    # Register the user
+    register_response = requests.post(
+        f"{base_url}/auth/register",
+        json=user_data
+    )
+    assert register_response.status_code == 201, register_response.text
+
+    # Log in
+    login_response = requests.post(
+        f"{base_url}/auth/login",
+        json={
+            "username": user_data["username"],
+            "password": user_data["password"]
+        }
+    )
+    assert login_response.status_code == 200, login_response.text
+
+    token_data = login_response.json()
+
+    # Store authentication information before the dashboard loads
+    page.add_init_script(
+        f"""
+        localStorage.setItem(
+            'access_token',
+            {json.dumps(token_data['access_token'])}
+        );
+        localStorage.setItem(
+            'username',
+            {json.dumps(user_data['username'])}
+        );
+        """
+    )
+
+    # Open the dashboard
+    page.goto(f"{base_url}/dashboard")
+
+    expect(page.locator("#calculationForm")).to_be_visible()
+
+    return page
+
+
+# ---------------------------------------------------------------------------
+# Test Dashboard and Basic Arithmetic Operations
+# ---------------------------------------------------------------------------
+
+def test_dashboard_loads_after_login(authenticated_dashboard: Page):
+    """Test that an authenticated user can access the dashboard."""
+
+    page = authenticated_dashboard
+
+    expect(page.locator("#calculationForm")).to_be_visible()
+    expect(page.locator("#calcType")).to_be_visible()
+    expect(page.locator("#calcInputs")).to_be_visible()
+
+
+@pytest.mark.parametrize(
+    "operation, inputs, expected_result",
+    [
+        ("addition", "10, 3, 2", "15"),
+        ("subtraction", "10, 3, 2", "5"),
+        ("multiplication", "2, 3, 4", "24"),
+        ("division", "100, 2, 5", "10"),
+    ]
+)
+def test_basic_calculations(
+    authenticated_dashboard: Page,
+    operation: str,
+    inputs: str,
+    expected_result: str
+):
+    """Test basic arithmetic operations through the dashboard."""
+
+    page = authenticated_dashboard
+
+    # Select the calculation type
+    page.locator("#calcType").select_option(operation)
+
+    # Enter the calculation inputs
+    page.locator("#calcInputs").fill(inputs)
+
+    # Submit the calculation
+    page.get_by_role("button", name="Calculate").click()
+
+    # Verify the success message
+    success_alert = page.locator("#successAlert")
+    success_message = page.locator("#successMessage")
+
+    expect(success_alert).to_be_visible()
+    expect(success_message).to_contain_text("Calculation complete:")
+    expect(success_message).to_contain_text(expected_result)
