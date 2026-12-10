@@ -11,7 +11,7 @@ It demonstrates several advanced patterns:
 4. Single Responsibility Principle - Each calculation type does one thing
 
 These models are designed for a calculator application that supports
-basic mathematical operations: addition, subtraction, multiplication, and division.
+basic mathematical operations: addition, subtraction, multiplication, division, and exponentiation.
 """
 
 from datetime import datetime
@@ -178,6 +178,7 @@ class AbstractCalculation:
             'subtraction': Subtraction,
             'multiplication': Multiplication,
             'division': Division,
+            'exponentiation': Exponentiation,
         }
         calculation_class = calculation_classes.get(calculation_type.lower())
         if not calculation_class:
@@ -354,3 +355,61 @@ class Division(Calculation):
                 raise ValueError("Cannot divide by zero.")
             result /= value
         return result
+
+class Exponentiation(Calculation):
+    """
+    Exponentiation calculation subclass.
+
+    Calculates the base raised to the power of the exponent.
+
+    Examples:
+        [2, 3] -> 2 ** 3 = 8
+        [5, 2] -> 5 ** 2 = 25
+        [10, 0] -> 10 ** 0 = 1
+    """
+
+    __mapper_args__ = {"polymorphic_identity": "exponentiation"}
+
+    def get_result(self) -> float:
+        """
+        Calculate the base raised to the exponent.
+
+        Requires exactly two numeric inputs.
+
+        Raises:
+            ValueError: If inputs are invalid or the result is not
+                        a finite real number.
+        """
+        import math
+
+        if not isinstance(self.inputs, list):
+            raise ValueError("Inputs must be a list of numbers.")
+
+        if len(self.inputs) != 2:
+            raise ValueError(
+                "Exponentiation requires exactly two numbers: base and exponent."
+            )
+
+        base, exponent = self.inputs
+
+        try:
+            result = base ** exponent
+
+            if isinstance(result, complex):
+                raise ValueError(
+                    "Exponentiation must produce a real number."
+                )
+
+            result = float(result)
+
+            if not math.isfinite(result):
+                raise ValueError(
+                    "Exponentiation result must be a finite number."
+                )
+
+            return result
+
+        except (OverflowError, ZeroDivisionError):
+            raise ValueError(
+                "Invalid exponentiation operation or result too large."
+            )

@@ -118,3 +118,24 @@ def divide(a: Number, b: Number) -> float:
     # Perform division of a by b and return the result as a float
     result = a / b
     return result
+
+
+def exponentiate(a: Number, b: Number) -> Number:
+    """
+    Raise the first number to the power of the second number.
+
+    Parameters:
+    - a (int or float): The base.
+    - b (int or float): The exponent.
+
+    Returns:
+    - int or float: The result of exponentiation.
+
+    Example:
+    >>> exponentiate(2, 3)
+    8
+    >>> exponentiate(5, 2)
+    25
+    """
+    result = a ** b
+    return result
