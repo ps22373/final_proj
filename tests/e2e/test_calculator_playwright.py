@@ -149,3 +149,76 @@ def test_modulus(authenticated_dashboard: Page):
     expect(page.locator("#successMessage")).to_contain_text("1")
 
 
+# ---------------------------------------------------------------------------
+# History and Viewing Calculations
+# ---------------------------------------------------------------------------
+
+def test_calculation_appears_in_history(authenticated_dashboard: Page):
+    """Test that a newly created calculation appears in dashboard history."""
+
+    page = authenticated_dashboard
+
+    # Create a calculation
+    page.locator("#calcType").select_option("addition")
+    page.locator("#calcInputs").fill("7, 5")
+    page.get_by_role("button", name="Calculate").click()
+
+    # Verify calculation succeeds
+    expect(page.locator("#successAlert")).to_be_visible()
+    expect(page.locator("#successMessage")).to_contain_text("12")
+
+    # Verify calculation appears in history
+    calculation_row = page.locator("#calculationsTable tr").filter(
+        has_text="addition"
+    )
+
+    expect(calculation_row).to_be_visible()
+    expect(calculation_row).to_contain_text("7, 5")
+    expect(calculation_row).to_contain_text("12")
+
+
+def test_view_calculation_details(authenticated_dashboard: Page):
+    """Test that a user can open and view an individual calculation."""
+
+    page = authenticated_dashboard
+
+    # Create a calculation
+    page.locator("#calcType").select_option("addition")
+    page.locator("#calcInputs").fill("2, 3")
+    page.get_by_role("button", name="Calculate").click()
+
+    # Verify calculation succeeds
+    expect(page.locator("#successAlert")).to_be_visible()
+    expect(page.locator("#successMessage")).to_contain_text("5")
+
+    # Find the calculation in history
+    calculation_row = page.locator("#calculationsTable tr").filter(
+        has_text="addition"
+    )
+
+    expect(calculation_row).to_be_visible()
+
+    # Click the View link
+    calculation_row.locator('a[href^="/dashboard/view/"]').click()
+
+    # Verify the calculation details page loads
+    expect(page).to_have_url(
+        __import__("re").compile(r".*/dashboard/view/.*")
+    )
+
+    expect(page.locator("#calculationCard")).to_be_visible()
+
+    # Verify calculation details
+    details = page.locator("#calcDetails")
+
+    expect(details).to_contain_text("addition")
+    expect(details).to_contain_text("2, 3")
+    expect(details).to_contain_text("5")
+
+    # Verify visual representation
+    visual = page.locator("#calculationVisual")
+
+    expect(visual).to_contain_text("2")
+    expect(visual).to_contain_text("+")
+    expect(visual).to_contain_text("3")
+    expect(visual).to_contain_text("5")
