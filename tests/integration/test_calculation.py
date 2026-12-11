@@ -279,3 +279,24 @@ def test_modulus_factory():
 
     assert isinstance(calc, Modulus)
     assert calc.get_result() == 2
+
+
+# Tests Added to Increase Coverage
+
+def test_calculation_base_get_result():
+    """Test that the base Calculation class requires subclasses to implement get_result."""
+    calc = Calculation(
+        user_id=dummy_user_id(),
+        inputs=[2, 3],
+        type="calculation"
+    )
+
+    with pytest.raises(NotImplementedError):
+        calc.get_result()
+
+
+def test_calculation_repr():
+    """Test the string representation of a calculation."""
+    calc = Addition(user_id=dummy_user_id(), inputs=[2, 3])
+
+    assert repr(calc) == "<Calculation(type=addition, inputs=[2, 3])>"
