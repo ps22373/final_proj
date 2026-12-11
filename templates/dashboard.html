@@ -188,6 +188,26 @@ document.addEventListener('DOMContentLoaded', function() {
   }
 
   // Alert helper functions
+
+  // Extract a readable message from API error responses
+  function getErrorMessage(errorDetail) {
+    if (typeof errorDetail === 'string') {
+      return errorDetail;
+    }
+
+    if (Array.isArray(errorDetail)) {
+      return errorDetail
+        .map(error => error.msg || JSON.stringify(error))
+        .join(', ');
+    }
+
+    if (typeof errorDetail === 'object' && errorDetail !== null) {
+      return errorDetail.message || errorDetail.msg || JSON.stringify(errorDetail);
+    }
+
+    return 'An unexpected error occurred. Please try again.';
+  }
+
   function showError(msg) {
     const errorAlert = document.getElementById('errorAlert');
     const errorMessage = document.getElementById('errorMessage');
@@ -452,10 +472,13 @@ document.addEventListener('DOMContentLoaded', function() {
           window.location.href = '/login';
           return;
         }
-        
+
         const errorData = await response.json();
-        throw new Error(errorData.detail || 'Failed to create calculation');
+        const message = getErrorMessage(errorData.detail);
+
+        throw new Error(message);
       }
+
       
       // Get the created calculation data
       const result = await response.json();
