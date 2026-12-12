@@ -24,7 +24,7 @@ The project emphasizes reliable application development through automated testin
 
 ## Installation Instructions
 
-### Clone the Repository
+### 1. Clone the Repository
 
 Clone the project from GitHub:
 ```bash
@@ -38,7 +38,7 @@ cd ~/projects/final_proj
 ```
 
 ---
-### Install Python 3.10+
+### 2. Install Python 3.10+
 
 - **MacOS (Homebrew)**
 
@@ -61,7 +61,7 @@ or
 python --version
 ```
 ---
-### Create a Virtual Environment (Optional but Recommended)
+### 3. Create a Virtual Environment (Optional but Recommended)
 
 Creating a virtual environment is recommended to keep project dependencies separate from other Python projects.
 
@@ -71,7 +71,7 @@ source venv/bin/activate   # Mac/Linux
 venv\Scripts\activate.bat  # Windows
 ```
 ---
-### Install Packages/Dependencies
+### 4. Install Packages/Dependencies
 
 ```bash
 pip install -r requirements.txt
@@ -79,11 +79,11 @@ pip install -r requirements.txt
 
 ## Running the Application
 
-### Start Docker Desktop
+### 1. Start Docker Desktop
 
 Make sure Docker Desktop is installed and running before starting the application.
 
-### Build and Start the Containers
+### 2. Build and Start the Containers
 
 From the project's root directory, run:
 ```bash
@@ -92,7 +92,7 @@ docker compose up --build
 This command builds the application image and starts the services configured in Docker Compose, including the FastAPI application, PostgreSQL database, and pgAdmin.
 
 
-### Access the Application
+### 3. Access the Application
 
 Once the containers are running, the application and supporting services can be accessed at the following addresses:
 
@@ -104,7 +104,7 @@ Once the containers are running, the application and supporting services can be 
 | Login Page  | http://localhost:8000/login      |
 | pgAdmin  | http://localhost:5050      |
 
-### Using the Application
+### 4. Using the Application
 
 1. Navigate to the registration page to create a new user account.
 2. Enter the required registration information and submit the form.
@@ -114,7 +114,7 @@ Once the containers are running, the application and supporting services can be 
 
 The application uses JWT authentication to protect user-specific functionality. Authenticated users can create calculations, view their calculation history, retrieve individual calculations, update existing calculations, and delete calculations.
 
-### Stopping the Application
+### 5. Stopping the Application
 
 To stop the running containers, execute:
 ```bash
